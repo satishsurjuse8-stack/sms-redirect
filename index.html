@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirecting to Messages…</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+    .card { max-width: 460px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; }
+    h1 { font-size: 18px; margin: 0 0 12px; color: #38bdf8; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #0f172a; padding: 12px; border-radius: 8px; font-size: 13px; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    a, button { border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; }
+    .primary { background: #3b82f6; color: #fff; }
+    .secondary { background: #334155; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Message Redirect</h1>
+    <p id="target">Loading…</p>
+    <pre id="bodyText"></pre>
+    <div class="actions">
+      <a id="smsLink" class="primary" href="#">Open SMS / Messages</a>
+      <button id="copyBtn" class="secondary" type="button">Copy Message</button>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const phone = (params.get('n') || '').trim();
+    const body = params.get('b') || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const sep = isIOS ? '&' : '?';
+    const smsHref = phone ? `sms:${encodeURIComponent(phone)}${body ? `${sep}body=${encodeURIComponent(body)}` : ''}` : '#';
+
+    document.getElementById('target').textContent = phone ? `Recipient: ${phone}` : 'No phone number in link.';
+    document.getElementById('bodyText').textContent = body || '(empty message)';
+    const smsLink = document.getElementById('smsLink');
+    smsLink.href = smsHref;
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(body).then(() => {
+        document.getElementById('copyBtn').textContent = 'Copied';
+      });
+    });
+
+    if (phone && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      location.replace(smsHref);
+    }
+  </script>
+</body>
+</html>
